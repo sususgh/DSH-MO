@@ -18,7 +18,42 @@ const { decideWindowIgnore } = require('../pointer-target.js');
  * @param deps.openTarget - 菜单首项的去向：只有 web 形态在打开站点后补一次浏览器激活；桌面形态的唤窗口不经主进程（见 host/reveal.ts）。
  * @param deps.petRoute - 宠物路由前缀。
  */
-function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute }) {
+function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute, recycleBin }) {
+  // Desktop actions are accepted only from one of this helper's own pet windows.
+  const assertPetSender = (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || win.isDestroyed() || ![...petWindows.state.windows.values()].includes(win)) {
+      throw new Error('未授权的桌面宠物窗口');
+    }
+  };
+
+  // Inspection is read-only. Preparing an empty operation returns a short-lived token;
+  // only the explicit confirmation call can invoke the OS deletion API.
+  ipcMain.handle('pet:recycle-bin:inspect', async (event) => {
+    assertPetSender(event);
+    await recycleBin.start();
+    return recycleBin.inspect();
+  });
+  ipcMain.handle('pet:recycle-bin:prepare-empty', async (event) => {
+    assertPetSender(event);
+    await recycleBin.start();
+    return recycleBin.requestEmpty();
+  });
+  ipcMain.handle('pet:recycle-bin:confirm-empty', async (event, token) => {
+    assertPetSender(event);
+    if (typeof token !== 'string' || token.length > 64) throw new Error('确认凭据无效');
+    return recycleBin.confirmEmpty(token);
+  });
+  ipcMain.handle('pet:recycle-bin:get-schedule', async (event) => {
+    assertPetSender(event);
+    await recycleBin.start();
+    return recycleBin.getSchedule();
+  });
+  ipcMain.handle('pet:recycle-bin:set-schedule', async (event, input) => {
+    assertPetSender(event);
+    await recycleBin.start();
+    return recycleBin.setSchedule(input);
+  });
   // 宠物窗口跟随：renderer 逐帧上报窗口内容区位置/尺寸
   ipcMain.on('pet:set-bounds', (event, bounds) => {
     const win = BrowserWindow.fromWebContents(event.sender);
