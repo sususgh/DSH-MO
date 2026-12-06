@@ -59,7 +59,7 @@ The original pet character is a read-only core. Do not edit its model, animation
 ### Recycle Bin scheduling implementation
 
 - The Electron helper now exposes a dedicated Recycle Bin manager through narrow IPC methods: inspect, prepare-empty, confirm-empty, get-schedule, and set-schedule.
-- Manual emptying is a two-call flow. Preparation inspects the bin and returns a one-time confirmation token valid for 30 seconds; only the confirm call can invoke the OS operation. The token is invalidated after use or expiry.
+- Manual emptying is a two-call flow. Preparation inspects the bin and returns a one-time confirmation token valid for 30 seconds; confirmation re-inspects a SHA-256 fingerprint of the item paths/sizes and refuses to delete if the bin changed. Only the confirm call can invoke the OS operation. The token is invalidated after use or expiry.
 - Scheduled cleanup is disabled by default. Enabling it requires an explicit acknowledgement that every scheduled run permanently empties the entire Recycle Bin. Supported cadences in this milestone are daily, weekly, or every 30 days; settings persist under the helper's user-data directory and can be paused.
 - Scheduled cleanup advances and persists its next-run time before attempting deletion, avoiding rapid retry loops after a crash.
 - This milestone is Windows-only and uses a fixed, non-user-interpolated PowerShell command. Unsupported platforms fail closed. It does not yet support age-based retention filtering, a visual confirmation/settings panel, cleanup animation, or end-to-end Windows verification. Do not present those as implemented.
