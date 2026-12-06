@@ -27,8 +27,12 @@ const INSPECT_SCRIPT = [
   "if ($null -eq $bin) { throw 'Recycle Bin is unavailable' }",
   "$items = $bin.Items()",
   "$bytes = [int64]0",
-  "foreach ($item in $items) { $bytes += [int64]$item.Size }",
-  "[pscustomobject]@{ count = [int]$items.Count; bytes = $bytes } | ConvertTo-Json -Compress",
+  "$signature = @()",
+  "foreach ($item in $items) { $bytes += [int64]$item.Size; $signature += ([string]$item.Path + '|' + [string]$item.Size) }",
+  "$fingerprintInput = ($signature | Sort-Object) -join [Environment]::NewLine",
+  "$sha = [System.Security.Cryptography.SHA256]::Create()",
+  "$fingerprint = [System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($fingerprintInput))).Replace('-', '')",
+  "[pscustomobject]@{ count = [int]$items.Count; bytes = $bytes; fingerprint = $fingerprint } | ConvertTo-Json -Compress",
 ].join('; ');
 
 const EMPTY_SCRIPT = "$ErrorActionPreference = 'Stop'; Clear-RecycleBin -Force -ErrorAction Stop; 'ok'";
@@ -77,10 +81,11 @@ function createRecycleBinManager(options) {
     try { parsed = JSON.parse(raw); } catch { throw new Error('无法解析 Windows 回收站状态'); }
     const count = Number(parsed.count);
     const bytes = Number(parsed.bytes);
-    if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(bytes) || bytes < 0) {
+    const fingerprint = typeof parsed.fingerprint === 'string' ? parsed.fingerprint : '';
+    if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(bytes) || bytes < 0 || !fingerprint) {
       throw new Error('Windows 回收站返回了无效统计信息');
     }
-    return { count, bytes };
+    return { count, bytes, fingerprint };
   }
 
   async function requestEmpty() {
@@ -95,6 +100,10 @@ function createRecycleBinManager(options) {
     const pending = confirmations.get(String(token || ''));
     confirmations.clear();
     if (!pending || pending.expiresAt < now()) throw new Error('确认已失效，请重新检查回收站');
+    const current = await inspect();
+    if (current.fingerprint !== pending.snapshot.fingerprint) {
+      throw new Error('确认期间回收站内容发生变化，请重新检查并确认');
+    }
     await powershell(EMPTY_SCRIPT);
     const after = await inspect();
     return { success: after.count === 0, remainingCount: after.count, remainingBytes: after.bytes };
