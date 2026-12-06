@@ -66,7 +66,7 @@ function createRecycleBinManager(options) {
   async function powershell(script) {
     assertSupported();
     const result = await run('powershell.exe', [
-      '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script,
+      '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script,
     ], { windowsHide: true, timeout: 20_000, maxBuffer: 1024 * 1024 });
     return String(result.stdout || '').trim();
   }
