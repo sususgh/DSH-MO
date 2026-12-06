@@ -35,6 +35,7 @@ export interface VoiceSessionDependencies {
 export class VoiceSessionController {
   private active = false;
   private generation = 0;
+  private sessionGeneration = 0;
   private turnAbort: AbortController | null = null;
   private state: VoiceSessionState = 'off';
 
@@ -55,18 +56,18 @@ export class VoiceSessionController {
   async start(): Promise<void> {
     if (this.active) return;
     this.active = true;
-    const generation = ++this.generation;
+    const sessionGeneration = ++this.sessionGeneration;
     this.setState('listening');
     try {
       await this.deps.listener.start(
         (text) => { void this.handleUtterance(text); },
         () => {
-          if (this.active && generation === this.generation) this.setState('error');
+          if (this.active && sessionGeneration === this.sessionGeneration) this.setState('error');
         },
       );
-      if (!this.active || generation !== this.generation) await this.deps.listener.stop();
+      if (!this.active || sessionGeneration !== this.sessionGeneration) await this.deps.listener.stop();
     } catch {
-      if (this.active && generation === this.generation) {
+      if (this.active && sessionGeneration === this.sessionGeneration) {
         this.active = false;
         this.cancelTurn();
         this.setState('error');
@@ -78,6 +79,7 @@ export class VoiceSessionController {
   async stop(): Promise<void> {
     if (!this.active) return;
     this.active = false;
+    ++this.sessionGeneration;
     ++this.generation;
     this.cancelTurn();
     this.deps.speech.stop();
