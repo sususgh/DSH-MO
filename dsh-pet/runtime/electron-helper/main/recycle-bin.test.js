@@ -11,6 +11,7 @@ async function fixture() {
   let currentTime = 1_000_000;
   let count = 3;
   let bytes = 4096;
+  let fingerprint = 'snapshot-a';
   const calls = [];
   const run = async (_file, args) => {
     const script = args.at(-1);
@@ -18,9 +19,10 @@ async function fixture() {
     if (script.includes('Clear-RecycleBin')) {
       count = 0;
       bytes = 0;
+      fingerprint = 'snapshot-empty';
       return { stdout: 'ok' };
     }
-    return { stdout: JSON.stringify({ count, bytes }) };
+    return { stdout: JSON.stringify({ count, bytes, fingerprint }) };
   };
   const manager = createRecycleBinManager({
     app: { getPath: () => dir },
@@ -31,7 +33,7 @@ async function fixture() {
     clearInterval() {},
     logger: {},
   });
-  return { manager, calls, dir, setTime: (value) => { currentTime = value; } };
+  return { manager, calls, dir, setTime: (value) => { currentTime = value; }, setFingerprint: (value) => { fingerprint = value; } };
 }
 
 describe('Recycle Bin manager', () => {
@@ -46,6 +48,15 @@ describe('Recycle Bin manager', () => {
     assert.equal(result.success, true);
     assert.equal(result.remainingCount, 0);
     assert.ok(f.calls.some((script) => script.includes('Clear-RecycleBin')));
+    await fs.rm(f.dir, { recursive: true, force: true });
+  });
+
+  test('changed Recycle Bin contents require a fresh inspection and confirmation', async () => {
+    const f = await fixture();
+    const pending = await f.manager.requestEmpty();
+    f.setFingerprint('snapshot-b');
+    await assert.rejects(f.manager.confirmEmpty(pending.token), /内容发生变化/);
+    assert.equal(f.calls.some((script) => script.includes('Clear-RecycleBin')), false);
     await fs.rm(f.dir, { recursive: true, force: true });
   });
 
