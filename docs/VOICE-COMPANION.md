@@ -32,6 +32,37 @@ The original pet character is a read-only core. Do not edit its model, animation
 - Download-to-drive progress and remaining time are best-effort: only show them when the destination path and transfer progress can be observed reliably. Do not claim to know progress for arbitrary applications when Windows does not expose it.
 - Never read file contents or enumerate private file names merely to produce announcements. Device monitoring and announcements must be configurable and may be disabled.
 
+## Voice-controlled desktop actions and pet movement
+
+### Pet movement
+
+- Support natural-language directional commands such as "go left", "run right", "come here", and "stay".
+- Route movement through a companion movement adapter with bounded screen coordinates; do not modify the original pet model or its existing animation assets.
+- Use additive movement states/overlays where possible. If the original renderer exposes no safe extension point, keep the command disabled until one is implemented rather than patching the pet core.
+- Provide a stop command and prevent movement outside the visible desktop/work area.
+
+### File Explorer and document assistance
+
+- "Open a folder" opens Windows File Explorer. If the user names a folder, open that exact folder; if no folder is named, use a clearly configured default such as This PC or the user's home folder.
+- "Show/read what I wrote" must ask the user to select or explicitly identify the document when the target is ambiguous. Read only the selected/authorized file, then offer a spoken summary or read-aloud.
+- Before opening or reading a file, show the target path/name in the companion UI. Do not silently scan the entire disk, hidden folders, browser profiles, or unrelated documents.
+- Respect file permissions and supported formats; report unsupported or unreadable files honestly.
+
+### Recycle Bin cleanup
+
+- Support a voice command such as "clean the Recycle Bin", but use a two-step flow: first inspect and report the Recycle Bin item count and estimated size, then ask for explicit confirmation before emptying it.
+- Never permanently delete files based only on an ambiguous command, and never silently delete ordinary folders or files outside the Recycle Bin.
+- On confirmation, invoke the operating system's Recycle Bin operation and report success or failure based on the actual result.
+- Add a dedicated, newly authored cleanup animation/effect in the companion extension (for example, the pet gathers floating trash icons into a recycle symbol). This must be separate from, and must not replace or edit, the original pet's animations.
+- Provide cancel/stop behavior and a setting to disable the cleanup animation or voice announcements.
+
+### Desktop action security
+
+- Treat speech recognition as fallible: show the interpreted action and target before consequential operations.
+- Opening a folder is low risk; reading a document requires clear target selection/authorization; emptying the Recycle Bin always requires a confirmation step.
+- Use narrow, allow-listed OS APIs for file operations. Do not execute arbitrary shell commands generated from speech.
+- Keep an action history (action, target, result) without storing microphone recordings; make history optional and clearable.
+
 ## Existing integration facts
 
 - The existing client hear.ts records one clip per call and sends WAV to /voice/hear; it is not a continuous streaming ASR implementation.
@@ -45,10 +76,11 @@ The original pet character is a read-only core. Do not edit its model, animation
 2. Desktop integration: register configurable global shortcut in the Electron main process; use an explicit IPC boundary to the companion layer; preserve game input unless the user chooses otherwise.
 3. Continuous capture: VAD-based utterance segmentation with clear mic status and reliable device teardown.
 4. Camera perception: explicit camera permission, live preview/frames for visual question answering, device status, and immediate stop controls.
-5. Chat/TTS adapters: consume the existing state response channel; cancellable playback; errors surfaced in companion status without changing the original pet.
-6. USB/peripheral awareness: device classification, arrival/removal announcements, and carefully scoped transfer monitoring.
-7. Game companion: detect foreground process/window only; optional user-authorized screenshots; prefer official game APIs/mod APIs; no memory injection or anti-cheat bypass.
-8. Poetry and casual conversation: public-domain classical texts, read-aloud modes, explanations, and opt-in conversation memory.
+5. Desktop actions and movement: directional movement adapter, File Explorer/document actions, and confirmation-gated Recycle Bin cleanup with a separate animation.
+6. Chat/TTS adapters: consume the existing state response channel; cancellable playback; errors surfaced in companion status without changing the original pet.
+7. USB/peripheral awareness: device classification, arrival/removal announcements, and carefully scoped transfer monitoring.
+8. Game companion: detect foreground process/window only; optional user-authorized screenshots; prefer official game APIs/mod APIs; no memory injection or anti-cheat bypass.
+9. Poetry and casual conversation: public-domain classical texts, read-aloud modes, explanations, and opt-in conversation memory.
 
 ## Privacy and safety
 
