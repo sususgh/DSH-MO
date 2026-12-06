@@ -58,7 +58,24 @@ contextBridge.exposeInMainWorld('petBridge', {
   focusDshHost(scheme) {
     ipcRenderer.send('pet:focus-host', { scheme });
   },
-  // 截一帧桌面（宠物所在那块屏）：一次性读取，不建流、不留存。
+  // Recycle Bin actions: callers must show the returned confirmation prompt and call
+  // confirmRecycleBinEmpty only after an explicit user confirmation.
+  inspectRecycleBin() {
+    return ipcRenderer.invoke('pet:recycle-bin:inspect');
+  },
+  prepareRecycleBinEmpty() {
+    return ipcRenderer.invoke('pet:recycle-bin:prepare-empty');
+  },
+  confirmRecycleBinEmpty(token) {
+    return ipcRenderer.invoke('pet:recycle-bin:confirm-empty', token);
+  },
+  getRecycleBinSchedule() {
+    return ipcRenderer.invoke('pet:recycle-bin:get-schedule');
+  },
+  setRecycleBinSchedule(settings) {
+    return ipcRenderer.invoke('pet:recycle-bin:set-schedule', settings);
+  },
+  // 截一帧桌面（宠物所在那块屏）：一次性读取，不建流、不留存.
   // 返回 { mediaType, data, width, height, bytes } 或 null（取不到画面）。
   captureScreen() {
     return ipcRenderer.invoke('pet:capture-screen');
