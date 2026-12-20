@@ -1,4 +1,4 @@
-# dsh-pet 🐾
+# DSH-MO — BigFish DSH Companion 🐟
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-pet"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-pet?label=npm&color=blue"></a>
@@ -15,6 +15,8 @@
   <a href="https://atomgit.com/PC2005-cloud/dsh-pet"><img alt="AtomGit" src="https://img.shields.io/badge/AtomGit-%E9%95%9C%E5%83%8F%E5%90%8C%E6%AD%A5-4B8BBE"></a>
   <a href="https://pet.lxpavilion.top"><img alt="数据看板" src="https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E7%9C%8B%E6%9D%BF-pet.lxpavilion.top-4C8DF6"></a>
 </p>
+
+> **DSH-MO 是由 sususgh 独立维护的项目仓库。** 本项目以开源桌宠项目 PC2005-cloud/dsh-pet 为基础继续开发；保留原作者署名、代码许可及角色/素材授权要求。这里的独立维护意味着功能路线、代码改进和发布决策由本仓库维护者负责，不代表继承素材的版权或商业使用权。
 
 一只住在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的桌面宠物：待机呼吸、随机动作（打瞌睡、玩魔方、吃火锅……）、左右转向、屏幕漫游、点击 Q 弹、拖拽甩抛反弹、右键菜单点播——一百余个透明动画随时无缝衔接；还能跟随 DSH 会话事件切换工作状态动画、按档位播放余额动画 + 头顶气泡、碎碎念与对话聊天、窗口失焦时弹系统通知。可多开同屏，能脱离浏览器住上**桌面**（透明置顶小窗），也能自己添加**全新宠物种类**（pet pack）。
 
@@ -82,6 +84,21 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 - [`CORDIS.md`](CORDIS.md) —— 对外 Cordis 服务（客户端半侧，页面内 `ctx.get('petApi7340')`，不走网络）
 - [`tools/api-tester.html`](tools/api-tester.html) —— HTTP 侧示例：桌宠控制台，扮演第三方消费方，可直观试用（`node tools/api-tester.cjs` 启动）
 - [`tools/cordis-probe`](tools/cordis-probe/README.md) —— Cordis 侧示例：扮演同页客户端插件，用 `ctx.get()` 消费服务
+
+## DSH-MO 独立扩展功能（BigFish）
+
+在桌宠、语音、余额、待办和桌面运行能力之外，DSH-MO 继续加入以下扩展模块：
+
+- **游戏观察与控制基础**：选择目标游戏窗口、采集有界预览帧、窗口信息读取、键鼠输入桥接、配对挑战、短时控制租约、权限撤销与紧急停止。手机 ChatGPT QR 配对和 DSH 插件内直接启动是规划中的两个入口；本次移植的是底层能力与部分 IPC/测试，不代表完整的手机端 UI 已交付。
+- **游戏学习与神经记忆基础**：记录带来源、置信度和模态信息的候选经验；候选记忆不会直接作为已验证事实检索，提升为 verified 需要满足证据阈值和明确验证说明。它是记忆/学习基础设施，不是已训练好的神经网络。
+- **多模态感知接口**：定义图像帧、场景实体、HUD、音频事件、语音转写等结构化契约，并对采集范围、数据大小和会话授权做约束；实际视觉模型、ASR 模型和系统音频采集适配器仍需后续接入。
+- **评论分析与可见评论扫描核心**：对用户主动选择且当前可见的评论做批次整理、初步分类、上下文分析材料生成和人工复核导出。不会绕过登录、验证码、访问控制或平台限制，也不会自动回复、举报或封禁。
+- **自托管 MCP 搜索连接器**：提供面向用户自建 TinyFish Zero 服务的 MCP Streamable HTTP 客户端，支持工具发现和调用；不会偷偷回退到付费托管 API。服务端部署、插件 UI 注册及端到端路由仍需完成。
+- **桌面运行时与语音通知增强**：加入 Windows 游戏观察/输入 IPC、BigFish runtime 控制模块，以及通知和语音播放协调改进。
+
+这些模块的**实现状态和边界**见 [游戏控制设计](docs/BIGFISH-GAME-CONTROL.md)、[评论分析设计](docs/BIGFISH-COMMENT-ANALYSIS.md) 和 [BigFish 2.0 路线图](dsh-pet/docs/BIGFISH-2.0-ROADMAP.md)。请勿把“接口/底层已实现”误读成“所有平台 UI 和模型集成已完成”。
+
+---
 
 ## 兼容性
 
