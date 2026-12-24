@@ -1,7 +1,24 @@
-# dsh-pet 🐾
+# MO 🐾
 
-一只住在 DeepSeek Harness 里的桌面宠物，一百余个透明动画，可多开、能上桌面。
+**MO** is an animated desktop companion for DeepSeek Harness, with browser and desktop modes, voice, chat, and a standalone runtime.
 
-安装与完整文档：**<https://github.com/PC2005-cloud/dsh-pet>**
+## Install
 
-许可：代码 MIT；素材禁止商用；二创在公开渠道须署名（同上链接）。
+In the DSH plugin manager, search for **`@sususgh/mo`**. From the command line:
+
+```bash
+dsh plugin --profile <profile> add @sususgh/mo
+```
+
+Restart DSH after installation.
+
+## Project
+
+- GitHub: https://github.com/sususgh/DSH-MO
+- npm: https://www.npmjs.com/package/@sususgh/mo
+
+## Licensing and attribution
+
+MO is independently maintained and published under the `@sususgh/mo` namespace. The code is MIT-licensed where indicated by the repository. Some character artwork and other assets are third-party derivative/community-created materials and remain subject to their own license terms, including attribution and non-commercial restrictions where applicable. See the repository's license and asset notices before reuse.
+
+MO has its own project identity; it does not claim ownership of third-party source code or artwork.
