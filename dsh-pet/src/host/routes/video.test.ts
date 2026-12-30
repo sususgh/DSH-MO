@@ -63,7 +63,7 @@ describe('handleVideoRoutes — durable chunked video uploads', () => {
     assert.deepEqual(stored, expected);
     assert.equal((completed.attachment as { bytes: number }).bytes, expected.length);
     assert.equal(completed.mediaType, 'video/mp4');
-    assert.equal(resolveVideoAttachmentPath(d, completed.attachment as never), undefined);
+    assert.equal(resolveVideoAttachmentPath(d, completed.attachment as { attachmentId: string; name: string; bytes: number }), undefined);
   });
 
   test('rejects unsupported extensions and blank names', async () => {
