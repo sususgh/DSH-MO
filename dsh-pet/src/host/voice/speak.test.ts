@@ -6,7 +6,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+
+// AbortSignal.timeout uses an unref'ed timer; keep this test worker alive while timeout cases await it.
+const testEventLoopKeepAlive = setTimeout(() => {}, 60_000);
+after(() => clearTimeout(testEventLoopKeepAlive));
 import { resetVoiceProviders, registerVoiceProvider } from './registry.ts';
 import { MAX_TEXT_CHARS, createVoiceService, isQueueStale, type VoiceService } from './speak.ts';
 import type { SynthInput, VoiceFormat, VoiceProvider } from './types.ts';
