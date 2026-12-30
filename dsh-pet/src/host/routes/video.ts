@@ -5,7 +5,6 @@
  * 交给宿主附件服务。持久引用只包含 attachmentId/name/bytes，不把本机路径写回客户端事件。
  */
 import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import type { RouteResult } from '../http.ts';
@@ -130,7 +129,7 @@ async function writeMeta(userRoot: string, meta: UploadMeta): Promise<void> {
 async function* readChunks(userRoot: string, id: string, count: number): AsyncIterable<Uint8Array> {
   for (let index = 0; index < count; index += 1) {
     const path = chunkPath(userRoot, id, index);
-    for await (const chunk of createReadStream(path)) yield new Uint8Array(chunk);
+    yield new Uint8Array(await readFile(path));
   }
 }
 
