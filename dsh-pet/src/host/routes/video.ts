@@ -6,7 +6,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import type { RouteResult } from '../http.ts';
 import type { PetRouteDeps, RouteInput } from './types.ts';
@@ -26,6 +26,8 @@ const VIDEO_TYPES: Readonly<Record<string, string>> = Object.freeze({
 const UPLOAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+const MAX_ACTIVE_UPLOADS = 4;
+const UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
 
 interface FileAttachmentRef {
   readonly attachmentId: string;
@@ -91,6 +93,27 @@ function metaPath(userRoot: string, id: string): string {
 function chunkPath(userRoot: string, id: string, index: number): string {
   return join(uploadDir(userRoot, id), String(index).padStart(8, '0') + '.chunk');
 }
+async function pruneAndCountUploads(userRoot: string): Promise<number> {
+  const root = join(userRoot, 'video-uploads');
+  await mkdir(root, { recursive: true });
+  let active = 0;
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.json') || entry.name.endsWith('.tmp')) continue;
+    const id = entry.name.slice(0, -'.json'.length);
+    if (!UPLOAD_ID.test(id)) continue;
+    const meta = await readMeta(userRoot, id);
+    if (!meta) continue;
+    const created = Date.parse(meta.createdAt);
+    if (!Number.isFinite(created) || Date.now() - created > UPLOAD_TTL_MS) {
+      await rm(uploadDir(userRoot, id), { recursive: true, force: true });
+      await rm(metaPath(userRoot, id), { force: true });
+      continue;
+    }
+    active += 1;
+  }
+  return active;
+}
+
 async function readMeta(userRoot: string, id: string): Promise<UploadMeta | undefined> {
   try {
     return JSON.parse(await readFile(metaPath(userRoot, id), 'utf8')) as UploadMeta;
@@ -140,6 +163,9 @@ export async function handleVideoRoutes(
     if (!file || !Number.isSafeInteger(expectedBytes) || Number(expectedBytes) <= 0 || Number(expectedBytes) > VIDEO_MAX_BYTES) {
       return { kind: 'text', status: 400, body: 'dsh-pet: invalid video name or size' };
     }
+    if (await pruneAndCountUploads(deps.userRoot) >= MAX_ACTIVE_UPLOADS) {
+      return { kind: 'text', status: 429, body: 'dsh-pet: too many active video uploads' };
+    }
     const uploadId = randomUUID();
     const meta: UploadMeta = {
       uploadId, name: file.name, mediaType: file.mediaType,
@@ -174,7 +200,16 @@ export async function handleVideoRoutes(
       if (meta.receivedBytes + bytes.length > meta.expectedBytes) {
         return { kind: 'text', status: 413, body: 'dsh-pet: video exceeds declared size' };
       }
-      await writeFile(chunkPath(deps.userRoot, id, meta.nextChunk), bytes, { flag: 'wx' });
+      const stagedChunk = chunkPath(deps.userRoot, id, meta.nextChunk);
+      try {
+        const existing = await readFile(stagedChunk);
+        if (!existing.equals(bytes)) {
+          return { kind: 'json', status: 409, obj: { ok: false, expectedChunk: meta.nextChunk, reason: 'chunk-conflict' } };
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        await writeFile(stagedChunk, bytes, { flag: 'wx' });
+      }
       meta.receivedBytes += bytes.length;
       meta.nextChunk += 1;
       await writeMeta(deps.userRoot, meta);
