@@ -24,7 +24,6 @@ const VIDEO_TYPES: Readonly<Record<string, string>> = Object.freeze({
   '.3gp': 'video/3gpp',
 });
 const UPLOAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const ATTACHMENT_ID = /^sha256:[a-f0-9]{64}$/;
 export const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 
