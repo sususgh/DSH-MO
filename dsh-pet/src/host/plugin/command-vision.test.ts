@@ -80,7 +80,7 @@ describe('/vision — send media into the current DSH session', () => {
       signal: new AbortController().signal,
     });
     assert.equal(result.kind, 'success');
-    const text = received?.content.at(-1);
+    const text = received?.content[received.content.length - 1];
     assert.ok(text && text.type === 'text');
     assert.match(text.text, /不要只看首帧/);
     assert.match(text.text, /当前 DSH 会话/);
