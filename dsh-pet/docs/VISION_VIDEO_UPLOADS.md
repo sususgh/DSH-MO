@@ -11,10 +11,10 @@ All endpoints are under /dsh-pet-7340/vision/video/.
 2. POST chunk with JSON { "uploadId": "...", "index": 0, "data": "<canonical-base64>" }.
    Chunks must be sent in ascending zero-based order. Maximum decoded chunk size is 4 MiB.
 3. POST complete with JSON { "uploadId": "..." }.
-   Completion streams the staged chunks into ctx.attachments.saveFileStream and returns the durable file reference, media type, and storage marker.
+   Completion reads staged chunks one at a time and streams them into ctx.attachments.saveFileStream and returns the durable file reference, media type, and storage marker.
 4. POST abort with JSON { "uploadId": "..." } to remove an incomplete staging upload.
 
-Supported extensions: mp4, m4v, webm, mov, mkv, mpeg, mpg, ogv, avi and 3gp. Display names are reduced to a safe filename leaf and are never treated as paths. Maximum declared video size is 2 GiB.
+Supported extensions: mp4, m4v, webm, mov, mkv, mpeg, mpg, ogv, avi and 3gp. Display names are reduced to a safe filename leaf and are never treated as paths. Maximum declared video size is 2 GiB. Up to four incomplete uploads may be active at once; stale staging uploads expire after 24 hours. Re-sending an identical chunk after a lost response is safe, while a different payload for the same chunk index is rejected.
 
 ## Resolving for FFmpeg
 
