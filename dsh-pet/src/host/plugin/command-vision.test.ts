@@ -1,6 +1,5 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import type { ContentBlock, UserMessage } from '@deepseek-ai/dsh-llm';
 import type { HostContext } from './context.ts';
 import { registerVisionCommand } from './command-vision.ts';
