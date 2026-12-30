@@ -5,7 +5,11 @@
  * 不发真实请求、不碰音频格式（格式由实现自己校验）。
  */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+
+// AbortSignal.timeout uses an unref'ed timer; keep this test worker alive while timeout cases await it.
+const testEventLoopKeepAlive = setTimeout(() => {}, 60_000);
+after(() => clearTimeout(testEventLoopKeepAlive));
 import { MAX_AUDIO_BYTES, createHearService, type HearService } from './hear.ts';
 import { registerSpeechProvider, resetSpeechProviders } from './speech-registry.ts';
 import { SpeechUnavailableError, type SpeechInput } from './speech-types.ts';
