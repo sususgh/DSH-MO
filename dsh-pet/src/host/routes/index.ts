@@ -28,6 +28,7 @@ import { handleStateRoutes } from './state.ts';
 import { handleSleepRoutes } from './sleep.ts';
 import { handleTodoRoutes } from './todos.ts';
 import { handleVisibilityRoutes } from './visibility.ts';
+import { handleVideoRoutes } from './video.ts';
 import { handleVoiceRoutes } from './voice.ts';
 import type { PetRouteDeps, RouteHandler } from './types.ts';
 
@@ -52,6 +53,7 @@ const HANDLERS: readonly RouteHandler[] = [
   handleAttachmentRoutes,
   handleTodoRoutes,
   handleVoiceRoutes,
+  handleVideoRoutes,
   handleAvatarRoutes,
   handleCharacterRoutes,
   handleAssetsRoutes,
