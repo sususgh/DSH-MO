@@ -12,6 +12,10 @@ dsh plugin --profile <profile> add @sususgh/mo
 
 Restart DSH after installation.
 
+## Vision integration
+
+The host route now supports chunked video uploads into the DSH durable generic-file attachment store. The route and protocol contract are documented in [VISION_VIDEO_UPLOADS.md](docs/VISION_VIDEO_UPLOADS.md). This stores the video as a durable file reference; it does not yet attach it to the main DSH conversation or trigger vision analysis.
+
 ## Project
 
 - GitHub: https://github.com/sususgh/DSH-MO
