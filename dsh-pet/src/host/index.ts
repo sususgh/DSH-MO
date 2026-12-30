@@ -9,6 +9,7 @@ import { currentEnvironment, setCityProvider } from './environment.ts';
 import { createHttpRoute, registerHttpRoute } from './plugin/http-route.ts';
 import { registerLifecycle } from './plugin/lifecycle.ts';
 import { registerChatCommand } from './plugin/command-chat.ts';
+import { registerVisionCommand } from './plugin/command-vision.ts';
 import { registerPetCommand } from './plugin/command-pet.ts';
 import { registerLoops } from './plugin/loops.ts';
 import { registerBalanceCommand } from './plugin/command-balance.ts';
@@ -262,6 +263,7 @@ export function apply(ctx: any): void {
   registerPetCommand({ ctx, effectivePetList, petDisplayName, resolveActivePetId, setActivePetId });
 
   registerChatCommand({ ctx, chatWithPet, log, publishWhisper, resolveActivePetId, sleep, sleepRefusalText });
+  registerVisionCommand(ctx);
 
   // 待办提醒：随插件生命周期起停；锁被第三方持有时由 pickReminderSpeaker 跳过该宠物。
   // 播报开关现读现用：改配置后下一次提醒即生效，不必重启。

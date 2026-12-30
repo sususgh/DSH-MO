@@ -6,7 +6,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+
+// AbortSignal.timeout uses an unref'ed timer; keep this test worker alive while timeout cases await it.
+const testEventLoopKeepAlive = setTimeout(() => {}, 60_000);
+after(() => clearTimeout(testEventLoopKeepAlive));
 import { resetVoiceProviders, registerVoiceProvider } from './registry.ts';
 import { MAX_TEXT_CHARS, createVoiceService, isQueueStale, type VoiceService } from './speak.ts';
 import type { SynthInput, VoiceFormat, VoiceProvider } from './types.ts';
@@ -54,11 +58,12 @@ async function withService(
   }
 }
 
-/** 轮询直到条件成立；用 setImmediate 推进，不依赖固定睡眠时长。 */
-async function waitFor(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
+/** 轮询直到条件成立；使用有界短间隔，避免在 CI 负载下耗尽 setImmediate 次数。 */
+async function waitFor(check: () => boolean, timeoutMs = 2_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() <= deadline) {
     if (check()) return;
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 5));
   }
   assert.fail('等待条件超时');
 }

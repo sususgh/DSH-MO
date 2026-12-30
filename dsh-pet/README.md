@@ -12,6 +12,10 @@ dsh plugin --profile <profile> add @sususgh/mo
 
 Restart DSH after installation.
 
+## Vision integration
+
+The host route supports chunked video uploads into the DSH durable generic-file attachment store, and the /vision slash command forwards admitted image/video/3D attachments into the current DSH conversation through the existing Agent steering path. See [VISION_VIDEO_UPLOADS.md](docs/VISION_VIDEO_UPLOADS.md) and [VISION_COMMAND.md](docs/VISION_COMMAND.md). The upload endpoint itself does not automatically attach files to the main conversation; the DSH composer plus /vision command is the current conversation path.
+
 ## Project
 
 - GitHub: https://github.com/sususgh/DSH-MO

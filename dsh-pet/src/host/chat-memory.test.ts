@@ -9,7 +9,11 @@
  *
  * 跑法：node --experimental-strip-types --test src/host/chat-memory.test.ts
  */
-import { beforeEach, describe, test } from 'node:test';
+import { after, beforeEach, describe, test } from 'node:test';
+
+// AbortSignal.timeout uses an unref'ed timer; keep this test worker alive while timeout cases await it.
+const testEventLoopKeepAlive = setTimeout(() => {}, 60_000);
+after(() => clearTimeout(testEventLoopKeepAlive));
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

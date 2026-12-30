@@ -1,0 +1,36 @@
+name: DSH-MO video attachment checks
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "dsh-pet/**"
+      - ".github/workflows/dsh-pet-video-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dsh-pet/**"
+      - ".github/workflows/dsh-pet-video-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dsh-pet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Run unit tests
+        run: pnpm test
