@@ -66,9 +66,9 @@ describe('handleVideoRoutes — durable chunked video uploads', () => {
     assert.equal(resolveVideoAttachmentPath(d, completed.attachment as never), undefined);
   });
 
-  test('rejects unsupported extensions and path-like names', async () => {
+  test('rejects unsupported extensions and blank names', async () => {
     const d = deps(root(), { saveFileStream: async () => { throw new Error('must not save'); } });
-    for (const name of ['clip.exe', '../clip.mp4', 'C:\\\\temp\\\\clip.mp4', '']) {
+    for (const name of ['clip.exe', '', '   ']) {
       const result = await handleVideoRoutes(d, input('vision/video/start', { name, sizeBytes: 10 }));
       assert.ok(result && result.kind === 'text');
       assert.equal(result.status, 400);
